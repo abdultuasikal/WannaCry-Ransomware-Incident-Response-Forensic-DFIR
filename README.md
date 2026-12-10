@@ -27,54 +27,95 @@ Untuk menjaga keutuhan barang bukti, disk /dev/sda dikloning secara bit-by-bit d
 
 ## Tahapan Investigasi & Temuan
 
-### 1. Observasi Dampak & Artefak pada Host Windows
+### 1. Observasi Dampak & Akuisisi Disk (Batch 1 — 10 Gambar)
 - Jendela & Wallpaper Ransom Note: Wana Decrypt0r 2.0 tampil menuntut pembayaran $600 dalam Bitcoin ke alamat 12t9YDPgwueZ9NyMgw519p7AA8isjr6SMw beserta instruksi pada latar belakang desktop.
 - Artefak & Berkas .WNCRY: Teramati berkas @Please_Read_Me@ dan @WanaDecryptor@ serta berkas berakhiran .WNCRY pada direktori Local Disk (D:) \ Berkas (23 items) dan Local Disk (D:) \ Hasil Pentest Juli 2022 (10 items).
+- Akuisisi & Verifikasi Guymager 0.8.13: Disk /dev/sda (ST250DM000-1BD141, 9VYG3Y97) dikloning ke format EnCase .Exx (2047 MiB) ke /media/ventoy_rw/datakorban/Abdul dengan MD5 dan SHA-256 aktif, terpantau saat verifikasi 65% hingga selesai 100% (Finished - Verified & ok, 0 bad sectors, durasi 02:46:57).
+- Inisiasi Autopsy Forensic Browser 2.24: Layanan dijalankan melalui sudo autopsy pada port 9999 dan dibuka di http://localhost:9999/autopsy untuk memulai pembuatan case Investigasi_WannaCry.
 
-### 2. Akuisisi & Verifikasi Disk dengan Guymager
-- Kloning /dev/sda (9VYG3Y97) dikonfigurasi ke format Expert Witness Format (.Exx, split 2047 MiB) ke /media/ventoy_rw/datakorban/Abdul dengan kalkulasi MD5 & SHA-256 serta verifikasi image aktif.
-- Proses terpantau saat verifikasi berjalan (65%) hingga selesai 100% (0 bad sectors, durasi 02:46:57) dengan status Finished - Verified & ok.
+### 2. Pembuatan Case, Host, Image & Pemetaan Partisi (Batch 2 — 10 Gambar)
+- Pembuatan Case & Host: Case Investigasi_WannaCry dibuat oleh investigator Tuasikal_Abdul (menghasilkan case.aut) lalu ditambahkan host PC_Korban_Windows dengan time zone Asia/Jakarta dan timeskew 0 (menghasilkan host.aut).
+- Impor Image & Tabel Partisi: Image di lokasi /mnt/ewf_abdul/ewf1 ditambahkan sebagai Disk dengan metode Symlink menjadi img1 (images/ewf1), memetakan partisi NTFS (C: sektor 2048–104447, D: sektor 104448–132049380, E: sektor 132050944–133119999, F: sektor 133122048–488394751) beserta output mmls dan penambahan volume vol1–vol5.
+- Pemilihan Volume & Artefak Awal D:/: Pada halaman Open Image dipilih volume D:/ (ewf1-104448-132049380, ntfs), menampilkan @WanaDecryptor@.bmp (1,440,054 bytes) dan @WanaDecryptor@.exe (245,760 bytes) di root D:/ serta komponen WannaCry (t.wnry, TaskData/, taskdl.exe, taskse.exe, u.wnry, dan WannaCrypt0r.exe berukuran 3,514,368 bytes dengan header PE32 executable for MS Windows 4.00 (GUI), Intel i386, 4 sections) di folder Downloads.
 
-### 3. Pemrosesan Case, Partisi & Pemilihan Volume di Autopsy 2.24
-- Layanan Autopsy Forensic Browser 2.24 dijalankan melalui sudo autopsy dan diakses di http://localhost:9999/autopsy untuk membuat case Investigasi_WannaCry dan host PC_Korban_Windows.
-- Image diimpor sebagai Disk dengan metode Symlink menjadi img1 (images/ewf1), dan berdasarkan detail file system, mmls, serta isi host.aut, terpetakan empat volume partisi (vol2–vol5):
-  - vol2 (C:): sektor 2048 – 104447 (ntfs, ewf1-2048-104447)
-  - vol3 (D:): sektor 104448 – 132049380 (ntfs, ewf1-104448-132049380)
-  - vol4 (E:): sektor 132050944 – 133119999 (ntfs, ewf1-132050944-133119999)
-  - vol5 (F:): sektor 133122048 – 488394751 (ntfs, ewf1-133122048-488394751)
-- Pada halaman pemilihan volume (Open Image), volume D:/ (ewf1-104448-132049380, ntfs) dipilih untuk analisis lebih lanjut bersama opsi Case Gallery, Host Gallery, Host Manager, File Activity Time Lines, Image Integrity, dan Hash Databases.
-
-### 4. Analisis Artefak File, Biner & Berkas Terenkripsi di Autopsy
-Melalui File Browsing Mode dan tampilan konten/metadata pada Autopsy, teridentifikasi beberapa artefak penting:
-- Artefak & Komponen Biner Terkait WannaCry: Pada partisi D:/ dan folder Downloads (D:/Users/Cybersecurity/Downloads), ditemukan @WanaDecryptor@.bmp (1,440,054 bytes), @WanaDecryptor@.exe (245,760 bytes), t.wnry (65,816 bytes), TaskData/, taskdl.exe (20,480 bytes), taskse.exe (20,480 bytes), u.wnry (245,760 bytes), serta WannaCrypt0r.exe (3,514,368 bytes, teridentifikasi sebagai PE32 executable for MS Windows 4.00 (GUI), Intel i386, 4 sections dengan header MZ dan pesan This program cannot be run in DOS mode.).
-- Tangkapan Layar & Berkas Gambar (D:/Users/Cybersecurity/Pictures/Screenshots): Terlihat berkas Screenshot (1).png (365,323 bytes), Screenshot (2).png (178,823 bytes), dan Screenshot (3).png (154,613 bytes, PNG image data, 1360 x 768, 8-bit/color RGBA, non-interlaced) yang memuat thumbnail tampilan ransom note / jendela Wana Decrypt0r 2.0.
-- Analisis Strings / Manifest Biner: Pada tampilan ASCII Strings biner PE32 executable for MS Windows 4.00 (GUI), Intel i386, 4 sections, teramati manifest XML (encoding="UTF-8" standalone="yes") dengan assemblyIdentity name="Hola", version="1.0.0.1", processorArchitecture="X86", dan ketergantungan Microsoft.Windows.Common-Controls (6.0.0.0).
-- Artefak pada Volume F:/ & Berkas .WNCRY: Pada mode pemulihan dan penelusuran direktori F:/ teramati berkas @Please_Read_Me@.txt (933 bytes), @WanaDecryptor@.exe (245,760 bytes), serta berkas terenkripsi .WNCRY (ABDUL_RAHMAN_TUASIKAL_CV.pdf.WNCRY berukuran 159,592 bytes dan Bug Report YesWeHack.pdf.WNCRY berukuran 1,784,376 bytes), selain entri dokumen pada Deleted File Recovery Mode.
-
-### 5. Ekstraksi Sampel Biner Malware (WanaDecryptor.exe.bin)
-- Dari image yang terhubung ke case (/var/lib/autopsy/Investigasi_WannaCry/PC_Korban_Windows/images/ewf1), sampel biner diekstraksi menggunakan sudo icat -o 104448 /var/lib/autopsy/Investigasi_WannaCry/PC_Korban_Windows/images/ewf1 109886-128-1 > ~/Documents/WanaDecryptor.exe.bin.
-- Hasil ekstraksi terkonfirmasi di /home/kali/Documents/WanaDecryptor.exe.bin dengan ukuran 240K (240.0 KiB / 245,760 bytes), baik di terminal maupun file manager Thunar.
+### 3. Analisis Artefak Gambar, Manifest Biner, Partisi F:/ & Ekstraksi Sampel (Batch 3 — 8 Gambar)
+- Tangkapan Layar Pengguna: Di direktori D:/Users/Cybersecurity/Pictures/Screenshots teridentifikasi Screenshot (1).png (365,323 bytes), Screenshot (2).png (178,823 bytes), dan Screenshot (3).png (154,613 bytes), masing-masing berupa PNG image data, 1360 x 768, 8-bit/color RGBA, non-interlaced dengan thumbnail tampilan insiden.
+- Manifest XML pada Biner PE32: Pada tampilan ASCII Strings biner PE32 terungkap manifest XML dengan assemblyIdentity name="Hola", version="1.0.0.1", processorArchitecture="X86", type="win32", serta ketergantungan Microsoft.Windows.Common-Controls (6.0.0.0).
+- Artefak Volume F:/ & Mode Pemulihan: Pada volume F:/ melalui Deleted File Recovery Mode dan File Browsing Mode teramati berkas @Please_Read_Me@.txt (933 bytes), @WanaDecryptor@.exe (245,760 bytes), serta berkas terenkripsi .WNCRY (ABDUL_RAHMAN_TUASIKAL_CV.pdf.WNCRY berukuran 159,592 bytes dan Bug Report YesWeHack.pdf.WNCRY berukuran 1,784,376 bytes).
+- Ekstraksi & Verifikasi Sampel Biner: Setelah verifikasi /var/lib/autopsy/Investigasi_WannaCry/PC_Korban_Windows/host.aut, sampel biner diekstraksi menggunakan sudo icat -o 104448 /var/lib/autopsy/Investigasi_WannaCry/PC_Korban_Windows/images/ewf1 109886-128-1 > ~/Documents/WanaDecryptor.exe.bin dan terkonfirmasi berukuran 240K (240.0 KiB / 245,760 bytes) di direktori Documents.
 
 ---
 
-## Daftar 28 Bukti Visual 
+## Daftar 28 Bukti Visual Portofolio
 
-- 01-windows-wannacry-desktop.jpg — Jendela Wana Decrypt0r 2.0 dan pesan tebusan pada latar belakang desktop host Windows[cite: 3]
-- 02-windows-d-berkas-wncry.png — Berkas @Please_Read_Me@, @WanaDecryptor@, dan berkas .WNCRY pada direktori Local Disk (D:) \ Berkas[cite: 4]
-- 03-windows-d-hasil-pentest-wncry.png — Berkas @Please_Read_Me@, @WanaDecryptor@, dan berkas .WNCRY pada direktori Local Disk (D:) \ Hasil Pentest Juli 2022[cite: 5]
-- 04-guymager-device-selection.jpg — Pemilihan perangkat sumber /dev/sda (ST250DM000-1BD141, 9VYG3Y97, 250GB) pada Guymager 0.8.13[cite: 6]
-- 05-guymager-acquisition-config.jpg — Konfigurasi akuisisi format .Exx (2047 MiB) ke /media/ventoy_rw/datakorban/Abdul dengan MD5 dan SHA-256[cite: 7]
-- 06-guymager-verifying-65.jpg — Proses verifikasi image /dev/sda berjalan pada progres 65% dengan 0 bad sectors[cite: 8]
-- 07-guymager-finished-verified-ok.jpg — Status akuisisi dan verifikasi selesai 100% (Finished - Verified & ok, durasi 02:46:57)[cite: 9]
-- 08-autopsy-cli-launch.png — Menjalankan Autopsy Forensic Browser 2.24 melalui sudo autopsy pada port 9999[cite: 10]
-- 09-autopsy-browser-home.png — Tampilan awal Autopsy Forensic Browser 2.24 di http://localhost:9999/autopsy[cite: 11]
-- 10-autopsy-create-new-case.png — Form pembuatan case baru Investigasi_WannaCry oleh investigator Tuasikal_Abdul[cite: 12]
-- 11-autopsy-case-created-add-host.png — Konfirmasi pembuatan direktori dan file konfigurasi case.aut lalu lanjut ke Add Host[cite: 13]
-- 12-autopsy-add-new-host.png — Pengisian host PC_Korban_Windows dengan time zone Asia/Jakarta dan timeskew 0[cite: 14]
-- 13-autopsy-host-created-add-image.png — Konfirmasi pembuatan direktori host dan host.aut lalu lanjut ke Add Image[cite: 15]
-- 14-autopsy-add-new-image-path.png — Penentuan lokasi image /mnt/ewf_abdul/ewf1 dengan tipe Disk dan metode Symlink[cite: 16]
-- 15-autopsy-image-details-partitions-1-2.png — Detail image images/ewf1 serta pemetaan Partition 1 (C:) dan Partition 2 (D:)[cite: 17]
-- 16-autopsy-partitions-2-4-and-mmls.png — Pemetaan partisi lanjutan (D:, E:, F:) beserta output tabel partisi mmls[cite: 18]
-- 17-autopsy-volumes-added-evidence-locker.png — Penautan image ke evidence locker sebagai img1 serta penambahan volume vol1 hingga vol5[cite: 19]
-- 18-autopsy-open-image-select-d.png — Halaman Open Image dengan pemilihan volume D:/ (ewf1-104448-132049380, ntfs)[cite: 20]
-- 19-autopsy-d-wanadecryptor-bmp-exe.png — File Browsing Mode pada D:/ menampilkan @WanaDecryptor@.bmp dan @WanaDecryptor@.exe
+### Batch 1 (Gambar 01–10)
+- 01-windows-wannacry-desktop.jpg — Jendela Wana Decrypt0r 2.0 dan pesan tebusan pada latar belakang desktop host Windows[cite: 2]
+- 02-windows-d-berkas-wncry.png — Berkas @Please_Read_Me@, @WanaDecryptor@, dan berkas .WNCRY pada direktori Local Disk (D:) \ Berkas[cite: 3]
+- 03-windows-d-hasil-pentest-wncry.png — Berkas @Please_Read_Me@, @WanaDecryptor@, dan berkas .WNCRY pada direktori Local Disk (D:) \ Hasil Pentest Juli 2022[cite: 4]
+- 04-guymager-device-selection.jpg — Pemilihan perangkat sumber /dev/sda (ST250DM000-1BD141, 9VYG3Y97, 250GB) pada Guymager 0.8.13[cite: 5]
+- 05-guymager-acquisition-config.jpg — Konfigurasi akuisisi format .Exx (2047 MiB) ke /media/ventoy_rw/datakorban/Abdul dengan MD5 dan SHA-256[cite: 6]
+- 06-guymager-verifying-65.jpg — Proses verifikasi image /dev/sda berjalan pada progres 65% dengan 0 bad sectors[cite: 7]
+- 07-guymager-finished-verified-ok.jpg — Status akuisisi dan verifikasi selesai 100% (Finished - Verified & ok, durasi 02:46:57)[cite: 8]
+- 08-autopsy-cli-launch.png — Menjalankan Autopsy Forensic Browser 2.24 melalui sudo autopsy pada port 9999[cite: 9]
+- 09-autopsy-browser-home.png — Tampilan awal Autopsy Forensic Browser 2.24 di http://localhost:9999/autopsy[cite: 10]
+- 10-autopsy-create-new-case.png — Form pembuatan case baru Investigasi_WannaCry oleh investigator Tuasikal_Abdul[cite: 11]
+
+### Batch 2 (Gambar 11–20)
+- 11-autopsy-case-created-add-host.png — Konfirmasi pembuatan direktori dan file konfigurasi case.aut lalu lanjut ke Add Host[cite: 12]
+- 12-autopsy-add-new-host.png — Pengisian host PC_Korban_Windows dengan time zone Asia/Jakarta dan timeskew 0[cite: 13]
+- 13-autopsy-host-created-add-image.png — Konfirmasi pembuatan direktori host dan host.aut lalu lanjut ke Add Image[cite: 14]
+- 14-autopsy-add-new-image-path.png — Penentuan lokasi image /mnt/ewf_abdul/ewf1 dengan tipe Disk dan metode Symlink[cite: 15]
+- 15-autopsy-image-details-partitions-1-2.png — Detail image images/ewf1 serta pemetaan Partition 1 (C:) dan Partition 2 (D:)[cite: 16]
+- 16-autopsy-partitions-2-4-and-mmls.png — Pemetaan partisi lanjutan (D:, E:, F:) beserta output tabel partisi mmls[cite: 17]
+- 17-autopsy-volumes-added-evidence-locker.png — Penautan image ke evidence locker sebagai img1 serta penambahan volume vol1 hingga vol5[cite: 18]
+- 18-autopsy-open-image-select-d.png — Halaman Open Image dengan pemilihan volume D:/ (ewf1-104448-132049380, ntfs)[cite: 19]
+- 19-autopsy-d-wanadecryptor-bmp-exe.png — File Browsing Mode pada D:/ menampilkan @WanaDecryptor@.bmp dan @WanaDecryptor@.exe[cite: 20]
+- 20-autopsy-downloads-wannacrypt0r-exe.png — Penemuan komponen WannaCry dan header PE32 WannaCrypt0r.exe di folder Downloads[cite: 21]
+
+### Batch 3 (Gambar 21–28)
+- 21-autopsy-screenshots-thumb-1.jpg — Inspeksi Screenshot (1).png pada D:/Users/Cybersecurity/Pictures/Screenshots beserta thumbnail[cite: 22]
+- 22-autopsy-screenshots-thumb-2.jpg — Inspeksi Screenshot (2).png pada D:/Users/Cybersecurity/Pictures/Screenshots beserta thumbnail[cite: 23]
+- 23-autopsy-screenshots-thumb-3.jpg — Inspeksi Screenshot (3).png pada D:/Users/Cybersecurity/Pictures/Screenshots beserta thumbnail[cite: 24]
+- 24-autopsy-pe32-strings-manifest-hola.png — Cuplikan ASCII Strings biner PE32 yang memuat manifest XML dengan assemblyIdentity name="Hola"[cite: 25]
+- 25-autopsy-f-deleted-recovery-mode.png — Tampilan Deleted File Recovery Mode pada partisi F:/ dengan entri berkas dokumen[cite: 26]
+- 26-autopsy-f-please-read-me-and-wncry.png — Penemuan @Please_Read_Me@.txt, @WanaDecryptor@.exe, dan berkas .WNCRY pada partisi F:/[cite: 27]
+- 27-host-aut-and-icat-extraction.png — Verifikasi isi host.aut dan ekstraksi sampel biner via sudo icat ke ~/Documents/WanaDecryptor.exe.bin[cite: 28]
+- 28-documents-wanadecryptor-exe-bin.png — Konfirmasi file hasil ekstraksi WanaDecryptor.exe.bin (240.0 KiB / 245,760 bytes) di folder Documents[cite: 29]
+
+---
+
+## Struktur Direktori Portofolio
+
+WannaCry-Ransomware-Incident-Response-Forensic-DFIR/
+├── README.md
+└── screenshots/
+    ├── 01-windows-wannacry-desktop.jpg
+    ├── 02-windows-d-berkas-wncry.png
+    ├── 03-windows-d-hasil-pentest-wncry.png
+    ├── 04-guymager-device-selection.jpg
+    ├── 05-guymager-acquisition-config.jpg
+    ├── 06-guymager-verifying-65.jpg
+    ├── 07-guymager-finished-verified-ok.jpg
+    ├── 08-autopsy-cli-launch.png
+    ├── 09-autopsy-browser-home.png
+    ├── 10-autopsy-create-new-case.png
+    ├── 11-autopsy-case-created-add-host.png
+    ├── 12-autopsy-add-new-host.png
+    ├── 13-autopsy-host-created-add-image.png
+    ├── 14-autopsy-add-new-image-path.png
+    ├── 15-autopsy-image-details-partitions-1-2.png
+    ├── 16-autopsy-partitions-2-4-and-mmls.png
+    ├── 17-autopsy-volumes-added-evidence-locker.png
+    ├── 18-autopsy-open-image-select-d.png
+    ├── 19-autopsy-d-wanadecryptor-bmp-exe.png
+    ├── 20-autopsy-downloads-wannacrypt0r-exe.png
+    ├── 21-autopsy-screenshots-thumb-1.jpg
+    ├── 22-autopsy-screenshots-thumb-2.jpg
+    ├── 23-autopsy-screenshots-thumb-3.jpg
+    ├── 24-autopsy-pe32-strings-manifest-hola.png
+    ├── 25-autopsy-f-deleted-recovery-mode.png
+    ├── 26-autopsy-f-please-read-me-and-wncry.png
+    ├── 27-host-aut-and-icat-extraction.png
+    └── 28-documents-wanadecryptor-exe-bin.png
+
+> Catatan Etika & Privasi: Data pribadi maupun nama berkas sensitif disamarkan sebelum publikasi, dan seluruh sampel malware ditangani secara terisolasi untuk kebutuhan pembelajaran dan dokumentasi portofolio DFIR.
