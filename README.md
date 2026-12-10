@@ -118,4 +118,4 @@ WannaCry-Ransomware-Incident-Response-Forensic-DFIR/
     ├── 27-host-aut-and-icat-extraction.png
     └── 28-documents-wanadecryptor-exe-bin.png
 
-> Catatan Etika & Privasi: Data pribadi maupun nama berkas sensitif disamarkan sebelum publikasi, dan seluruh sampel malware ditangani secara terisolasi untuk kebutuhan pembelajaran dan dokumentasi portofolio DFIR.
+
