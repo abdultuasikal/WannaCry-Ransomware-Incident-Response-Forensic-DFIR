@@ -84,8 +84,7 @@ Untuk menjaga keutuhan barang bukti, disk /dev/sda dikloning secara bit-by-bit d
 
 ---
 
-## Struktur Direktori Portofolio
-
+## Struktur Direktori 
 ```text
 WannaCry-Ransomware-Incident-Response-Forensic-DFIR/
 ├── README.md
