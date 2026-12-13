@@ -46,7 +46,7 @@ Untuk menjaga keutuhan barang bukti, disk /dev/sda dikloning secara bit-by-bit d
 
 ---
 
-## Daftar 28 Bukti Visual Portofolio
+## Daftar 28 Bukti Visual 
 
 ### Batch 1 (Gambar 01–10)
 - 01-windows-wannacry-desktop.jpg — Jendela Wana Decrypt0r 2.0 dan pesan tebusan pada latar belakang desktop host Windows
